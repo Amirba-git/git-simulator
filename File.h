@@ -2,20 +2,22 @@
 #define FILE_H
 
 #include <string>
+#include <vector>
 
 class File 
 {
 private:
     std::string name;
-    std::string content;
+    std::vector<std::string> content;
 
 public:
     File(std::string fileName);
 
     std::string getName() const;
-    std::string getContent() const;
+    std::vector<std::string> getContent() const;
 
-    void setContent(std::string newContent);
+    void setContent(std::vector<std::string> newContent);
+    void appendLine(std::string line);
 };
 
 #endif

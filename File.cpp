@@ -3,7 +3,6 @@
 File::File(std::string fileName) 
 {
     name = fileName;
-    content = "";
 }
 
 std::string File::getName() const 
@@ -11,12 +10,17 @@ std::string File::getName() const
     return name;
 }
 
-std::string File::getContent() const 
+std::vector<std::string> File::getContent() const 
 {
     return content;
 }
 
-void File::setContent(std::string newContent) 
+void File::setContent(std::vector<std::string> newContent) 
 {
     content = newContent;
+}
+
+void File::appendLine(std::string line) 
+{
+    content.push_back(line);
 }

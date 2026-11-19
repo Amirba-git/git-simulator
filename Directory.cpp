@@ -21,6 +21,31 @@ void Directory::addDirectory(Directory directory)
     directories.push_back(directory);
 }
 
+File* Directory::findFile(std::string fileName) 
+{
+    for (File& file : files) {
+        if (file.getName() == fileName) 
+        {
+            return &file;
+        }
+    }
+
+    return nullptr;
+}
+
+Directory* Directory::findDirectory(std::string dirName) 
+{
+    for (Directory& directory : directories) 
+    {
+        if (directory.getName() == dirName) 
+        {
+            return &directory;
+        }
+    }
+
+    return nullptr;
+}
+
 void Directory::listContents() const 
 {
     std::cout << "Files:\n";
@@ -36,5 +61,4 @@ void Directory::listContents() const
     {
         std::cout << directory.getName() << "\n";
     }
-    
 }

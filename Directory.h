@@ -20,6 +20,9 @@ public:
     void addFile(File file);
     void addDirectory(Directory directory);
 
+    File* findFile(std::string fileName);
+    Directory* findDirectory(std::string dirName);
+
     void listContents() const;
 };
 
