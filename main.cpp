@@ -1,32 +1,85 @@
-
 #include <iostream>
-#include <vector>
 #include <string>
-#include "File.h"
-#include "Directory.h"
+#include <sstream>
+#include <exception>
+#include "FileSystem.h"
 
 int main() 
 {
-    File file("hello.txt");
+    FileSystem fs;
+    std::string input;
 
-    file.appendLine("Hello World");
-    file.appendLine("Welcome to Git Simulator");
-
-    Directory folder("Documents");
-    folder.addFile(file);
-
-    std::cout << "File name: "
-              << file.getName() << '\n';
-
-    std::cout << "File content:\n";
-
-    for (const std::string& line : file.getContent()) 
+    while (true) 
     {
-        std::cout << line << '\n';
+        std::cout << "$ ";
+        std::getline(std::cin, input);
+
+        if (input.empty()) 
+        {
+            continue;
+        }
+
+        std::stringstream commandLine(input);
+        std::string command;
+        std::string argument;
+
+        commandLine >> command;
+
+        try {
+            if (command == "exit") 
+            {
+                break;
+            }
+            else if (command == "pwd") 
+            {
+                fs.pwd();
+            }
+            else if (command == "ls") 
+            {
+                fs.ls();
+            }
+            else if (command == "mkdir") 
+            {
+                if (!(commandLine >> argument)) 
+                {
+                    throw std::runtime_error(
+                        "Please provide a directory name"
+                    );
+                }
+
+                fs.mkdir(argument);
+            }
+            else if (command == "cd") 
+            {
+                if (!(commandLine >> argument)) 
+                {
+                    throw std::runtime_error(
+                        "Please provide a directory path"
+                    );
+                }
+
+                fs.cd(argument);
+            }
+            else if (command == "touch") 
+            {
+                if (!(commandLine >> argument)) 
+                {
+                    throw std::runtime_error(
+                        "Please provide a file name"
+                    );
+                }
+
+                fs.touch(argument);
+            }
+            else {
+                throw std::runtime_error("Unknown command");
+            }
+        }
+        catch (const std::exception& error) {
+            std::cout << "Error: " << error.what() << '\n';
+        }
     }
 
-    std::cout << "\nDirectory contents:\n";
-    folder.listContents();
-
+    std::cout << "Goodbye!\n";
     return 0;
 }

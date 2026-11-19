@@ -46,6 +46,28 @@ Directory* Directory::findDirectory(std::string dirName)
     return nullptr;
 }
 
+bool Directory::removeFile(std::string fileName) 
+{
+    for (std::size_t i = 0; i < files.size(); i++) 
+    {
+        if (files[i].getName() == fileName) {
+            files.erase(files.begin() + i);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+const std::vector<File>& Directory::getFiles() const 
+{
+    return files;
+}
+
+const std::vector<Directory>& Directory::getDirectories() const 
+{
+    return directories;
+}
 void Directory::listContents() const 
 {
     std::cout << "Files:\n";

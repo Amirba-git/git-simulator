@@ -2,12 +2,16 @@
 #define FILESYSTEM_H
 
 #include <string>
+#include <vector>
 #include "Directory.h"
 
-class FileSystem {
+class FileSystem 
+{
 private:
     Directory root;
-    Directory* currentDirectory;
+    std::vector<std::string> currentPath;
+
+    Directory* getCurrentDirectory();
 
 public:
     FileSystem();
@@ -15,7 +19,7 @@ public:
     void pwd() const;
     void ls() const;
     void mkdir(std::string name);
-    void cd(std::string name);
+    void cd(std::string path);
     void touch(std::string name);
 };
 

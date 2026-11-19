@@ -1,0 +1,170 @@
+#include "FileSystem.h"
+#include <iostream>
+#include <sstream>
+#include <algorithm>
+#include <stdexcept>
+
+FileSystem::FileSystem() : root("/") 
+{
+}
+
+Directory* FileSystem::getCurrentDirectory() 
+{
+    Directory* current = &root;
+
+    for (const std::string& name : currentPath) 
+    {
+        current = current->findDirectory(name);
+
+        if (current == nullptr) 
+        {
+            throw std::runtime_error("Directory not found");
+        }
+    }
+
+    return current;
+}
+
+void FileSystem::pwd() const 
+{
+    std::cout << "/";
+
+    for (std::size_t i = 0; i < currentPath.size(); i++) 
+    {
+        std::cout << currentPath[i];
+
+        if (i + 1 < currentPath.size()) 
+        {
+            std::cout << "/";
+        }
+    }
+
+    std::cout << '\n';
+}
+
+void FileSystem::ls() const 
+{
+    Directory* current =
+        const_cast<FileSystem*>(this)->getCurrentDirectory();
+
+    std::vector<std::string> names;
+
+    for (const File& file : current->getFiles()) 
+    {
+        names.push_back(file.getName());
+    }
+
+    for (const Directory& directory : current->getDirectories()) 
+    {
+        names.push_back(directory.getName());
+    }
+
+    std::sort(names.begin(), names.end());
+
+    for (const std::string& name : names) 
+    {
+        std::cout << name << '\n';
+    }
+}
+
+void FileSystem::mkdir(std::string name) 
+{
+    Directory* current = getCurrentDirectory();
+
+    if (name.empty() ||
+        name.find('/') != std::string::npos ||
+        name == "." || name == "..") 
+        {
+        throw std::runtime_error("Invalid directory name");
+    }
+
+    if (current->findDirectory(name) != nullptr ||
+        current->findFile(name) != nullptr) 
+        {
+        throw std::runtime_error("Name already exists");
+    }
+
+    current->addDirectory(Directory(name));
+}
+
+void FileSystem::cd(std::string path) 
+{
+    if (path.empty()) {
+        throw std::runtime_error("Path cannot be empty");
+    }
+
+    std::vector<std::string> newPath;
+
+    if (path[0] != '/') 
+    {
+        newPath = currentPath;
+    }
+
+    std::stringstream input(path);
+    std::string part;
+
+    while (std::getline(input, part, '/')) 
+    {
+        if (part.empty() || part == ".") 
+        {
+            continue;
+        }
+
+        if (part == "..") {
+            if (!newPath.empty()) 
+            {
+                newPath.pop_back();
+            }
+
+            continue;
+        }
+
+        if (part.find_first_not_of(
+                "abcdefghijklmnopqrstuvwxyz"
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                "0123456789._-") != std::string::npos) 
+                {
+            throw std::runtime_error("Invalid path");
+        }
+
+        newPath.push_back(part);
+
+        Directory* current = &root;
+
+        for (const std::string& name : newPath) 
+        {
+            current = current->findDirectory(name);
+
+            if (current == nullptr) {
+                throw std::runtime_error("Directory not found");
+            }
+        }
+    }
+
+    currentPath = newPath;
+}
+
+void FileSystem::touch(std::string name) 
+{
+    Directory* current = getCurrentDirectory();
+
+    if (name.empty() ||
+        name.find_first_not_of(
+            "abcdefghijklmnopqrstuvwxyz"
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            "0123456789._-") != std::string::npos) 
+            {
+        throw std::runtime_error("Invalid file name");
+    }
+
+    if (current->findFile(name) != nullptr) {
+        return;
+    }
+
+    if (current->findDirectory(name) != nullptr) 
+    {
+        throw std::runtime_error("A directory has this name");
+    }
+
+    current->addFile(File(name));
+}
