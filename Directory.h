@@ -1,0 +1,26 @@
+#ifndef DIRECTORY_H
+#define DIRECTORY_H
+
+#include <string>
+#include <vector>
+#include "File.h"
+
+class Directory 
+{
+private:
+    std::string name;
+    std::vector<File> files;
+    std::vector<Directory> directories;
+
+public:
+    Directory(std::string dirName);
+
+    std::string getName() const;
+
+    void addFile(File file);
+    void addDirectory(Directory directory);
+
+    void listContents() const;
+};
+
+#endif
