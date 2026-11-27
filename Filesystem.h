@@ -1,11 +1,10 @@
 #ifndef FILESYSTEM_H
 #define FILESYSTEM_H
-
 #include <string>
 #include <vector>
 #include "Directory.h"
 
-class FileSystem 
+class FileSystem
 {
 private:
     Directory root;
@@ -21,6 +20,10 @@ public:
     void mkdir(std::string name);
     void cd(std::string path);
     void touch(std::string name);
+
+    void echo(std::string text, std::string fileName, bool append);
+    void cat(std::string fileName) const;
+    void rm(std::string name);
 };
 
 #endif

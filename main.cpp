@@ -2,19 +2,24 @@
 #include <string>
 #include <sstream>
 #include <exception>
+#include <stdexcept>
 #include "FileSystem.h"
 
-int main() 
+int main()
 {
     FileSystem fs;
     std::string input;
 
-    while (true) 
+    while (true)
     {
         std::cout << "$ ";
-        std::getline(std::cin, input);
 
-        if (input.empty()) 
+        if (!std::getline(std::cin, input))
+        {
+            break;
+        }
+
+        if (input.empty())
         {
             continue;
         }
@@ -22,64 +27,151 @@ int main()
         std::stringstream commandLine(input);
         std::string command;
         std::string argument;
+        std::string extra;
 
         commandLine >> command;
 
-        try {
-            if (command == "exit") 
+        try
+        {
+            if (command == "exit")
             {
+                if (commandLine >> extra)
+                {
+                    throw std::runtime_error(
+                        "Too many arguments"
+                    );
+                }
+
                 break;
             }
-            else if (command == "pwd") 
+            else if (command == "pwd")
             {
+                if (commandLine >> extra)
+                {
+                    throw std::runtime_error(
+                        "Too many arguments"
+                    );
+                }
+
                 fs.pwd();
             }
-            else if (command == "ls") 
+            else if (command == "ls")
             {
+                if (commandLine >> extra)
+                {
+                    throw std::runtime_error(
+                        "Too many arguments"
+                    );
+                }
+
                 fs.ls();
             }
-            else if (command == "mkdir") 
+            else if (command == "mkdir" ||
+                     command == "cd" ||
+                     command == "touch" ||
+                     command == "cat" ||
+                     command == "rm")
             {
-                if (!(commandLine >> argument)) 
+                if (!(commandLine >> argument))
                 {
                     throw std::runtime_error(
-                        "Please provide a directory name"
+                        "Please provide an argument"
                     );
                 }
 
-                fs.mkdir(argument);
-            }
-            else if (command == "cd") 
-            {
-                if (!(commandLine >> argument)) 
+                if (commandLine >> extra)
                 {
                     throw std::runtime_error(
-                        "Please provide a directory path"
+                        "Too many arguments"
                     );
                 }
 
-                fs.cd(argument);
+                if (command == "mkdir")
+                {
+                    fs.mkdir(argument);
+                }
+                else if (command == "cd")
+                {
+                    fs.cd(argument);
+                }
+                else if (command == "touch")
+                {
+                    fs.touch(argument);
+                }
+                else if (command == "cat")
+                {
+                    fs.cat(argument);
+                }
+                else if (command == "rm")
+                {
+                    fs.rm(argument);
+                }
             }
-            else if (command == "touch") 
+            else if (command == "echo")
             {
-                if (!(commandLine >> argument)) 
+                std::size_t firstQuote = input.find('"');
+
+                if (firstQuote == std::string::npos)
                 {
                     throw std::runtime_error(
-                        "Please provide a file name"
+                        "Invalid echo syntax"
                     );
                 }
 
-                fs.touch(argument);
+                std::size_t secondQuote =
+                    input.find('"', firstQuote + 1);
+
+                if (secondQuote == std::string::npos)
+                {
+                    throw std::runtime_error(
+                        "Invalid echo syntax"
+                    );
+                }
+
+                std::string text = input.substr(
+                    firstQuote + 1,
+                    secondQuote - firstQuote - 1
+                );
+
+                std::string remaining =
+                    input.substr(secondQuote + 1);
+
+                std::stringstream rest(remaining);
+
+                std::string operation;
+                std::string fileName;
+
+                if (!(rest >> operation >> fileName) ||
+                    (operation != ">" && operation != ">>") ||
+                    (rest >> extra))
+                {
+                    throw std::runtime_error(
+                        "Invalid echo syntax"
+                    );
+                }
+
+                fs.echo(
+                    text,
+                    fileName,
+                    operation == ">>"
+                );
             }
-            else {
-                throw std::runtime_error("Unknown command");
+            else
+            {
+                throw std::runtime_error(
+                    "Unknown command"
+                );
             }
         }
-        catch (const std::exception& error) {
-            std::cout << "Error: " << error.what() << '\n';
+        catch (const std::exception& error)
+        {
+            std::cout << "Error: "
+                      << error.what() << '\n';
         }
     }
 
     std::cout << "Goodbye!\n";
+
     return 0;
 }
+
